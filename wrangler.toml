@@ -1,0 +1,8 @@
+name = "soetlibrary"
+main = "soet-library/.open-next/worker.js"
+compatibility_date = "2025-03-01"
+compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
+
+[assets]
+directory = "soet-library/.open-next/assets"
+binding = "ASSETS"
