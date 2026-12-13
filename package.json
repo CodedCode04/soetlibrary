@@ -4,13 +4,13 @@
   "description": "SOET Library - Samrat Vikramaditya Vishwavidyalaya, Ujjain",
   "private": true,
   "scripts": {
+    "postinstall": "npm install --prefix soet-library --no-audit --no-fund",
+    "prebuild": "node -e \"const fs=require('fs'),cp=require('child_process');if(!fs.existsSync('soet-library/node_modules/.bin/next'))cp.execSync('npm install --prefix soet-library --no-audit --no-fund',{stdio:'inherit'})\"",
+    "prebuild:cf": "node -e \"const fs=require('fs'),cp=require('child_process');if(!fs.existsSync('soet-library/node_modules/.bin/opennextjs-cloudflare'))cp.execSync('npm install --prefix soet-library --no-audit --no-fund',{stdio:'inherit'})\"",
     "dev": "npm run dev --prefix soet-library",
     "build": "npm run build --prefix soet-library",
     "build:cf": "npm run build:cf --prefix soet-library",
     "start": "npm run start --prefix soet-library",
     "lint": "npm run lint --prefix soet-library"
-  },
-  "dependencies": {
-    "react-easy-crop": "^5.5.7"
   }
 }

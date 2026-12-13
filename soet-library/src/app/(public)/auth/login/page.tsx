@@ -5,12 +5,15 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { toast } from "@/components/ui/Toast";
-import { supabase } from "@/lib/supabase/client";
+import { getBrowserClient, signInWithGoogleOAuth } from "@/lib/supabase/client";
 
 export default function LoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const reason = searchParams.get("reason");
+  const authError = searchParams.get("error");
+  const authErrorDescription = searchParams.get("error_description");
+  const nextPath = searchParams.get("next") ?? "/dashboard";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(() => {
@@ -19,6 +22,7 @@ export default function LoginPage() {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
   const [googleAccount, setGoogleAccount] = useState(false);
   const [userEmail, setUserEmail] = useState("");
   const [showLibrarianRequest, setShowLibrarianRequest] = useState(false);
@@ -52,7 +56,12 @@ export default function LoginPage() {
   useEffect(() => {
     if (reason !== "inactive") return;
     const signOutInactive = async () => {
-      await supabase.auth.signOut();
+      try {
+        const client = await getBrowserClient();
+        await client.auth.signOut();
+      } catch {
+        // Ignore signOut errors when auth config is unavailable.
+      }
     };
     void signOutInactive();
   }, [reason]);
@@ -64,15 +73,22 @@ export default function LoginPage() {
     // Store remember me preference
     localStorage.setItem("rememberMe", rememberMe.toString());
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    try {
+      const client = await getBrowserClient();
+      const { error } = await client.auth.signInWithPassword({
+        email,
+        password,
+      });
 
-    setIsSubmitting(false);
+      setIsSubmitting(false);
 
-    if (error) {
-      toast.error(error.message || "Invalid email or password.");
+      if (error) {
+        toast.error(error.message || "Invalid email or password.");
+        return;
+      }
+    } catch (err) {
+      setIsSubmitting(false);
+      toast.error(err instanceof Error ? err.message : "Unable to sign in right now.");
       return;
     }
 
@@ -93,18 +109,18 @@ export default function LoginPage() {
   };
 
   const handleGoogleAuth = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/api/auth/callback?next=/dashboard`,
-        queryParams: {
-          prompt: "select_account",
-        },
-      },
-    });
+    if (isGoogleSubmitting) return;
+    setIsGoogleSubmitting(true);
 
-    if (error) {
-      toast.error(error.message || "Google sign-in failed.");
+    try {
+      const { error } = await signInWithGoogleOAuth(nextPath);
+      if (error) {
+        setIsGoogleSubmitting(false);
+        toast.error(error.message || "Google sign-in failed.");
+      }
+    } catch (err) {
+      setIsGoogleSubmitting(false);
+      toast.error(err instanceof Error ? err.message : "Google sign-in failed.");
     }
   };
 
@@ -201,6 +217,13 @@ export default function LoginPage() {
                 </p>
               </div>
 
+              {authError ? (
+                <div className="alert alert-danger rounded-3 fs-sm">
+                  <i className="bi bi-exclamation-triangle me-2"></i>
+                  {authErrorDescription || "Google sign-in could not be completed. Please try again."}
+                </div>
+              ) : null}
+
               {reason === "inactive" ? (
                 <div className="alert alert-danger rounded-3 fs-sm">
                   <i className="bi bi-x-circle me-2"></i>
@@ -221,8 +244,8 @@ export default function LoginPage() {
                   This account ({userEmail}) doesn&apos;t have a password set.
                   <hr className="my-2" />
                   <div className="d-flex gap-2">
-                    <button type="button" className="btn btn-outline-dark btn-sm flex-fill" onClick={handleGoogleAuth}>
-                      <i className="bi bi-google"></i> Login with Google
+                    <button type="button" className="btn btn-outline-dark btn-sm flex-fill" onClick={handleGoogleAuth} disabled={isGoogleSubmitting}>
+                      <i className="bi bi-google"></i> {isGoogleSubmitting ? "Redirecting..." : "Login with Google"}
                     </button>
                     <Link href="/auth/forgot-password" className="btn btn-primary btn-sm flex-fill">
                       <i className="bi bi-key"></i> Set Password
@@ -299,14 +322,14 @@ export default function LoginPage() {
                 <span className="px-3 bg-white divider-text position-absolute top-50 start-50 translate-middle">or</span>
               </div>
 
-              <button type="button" className="btn btn-google w-100 mb-4 d-flex align-items-center justify-content-center shadow-sm" onClick={handleGoogleAuth}>
+              <button type="button" className="btn btn-google w-100 mb-4 d-flex align-items-center justify-content-center shadow-sm" onClick={handleGoogleAuth} disabled={isGoogleSubmitting}>
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 48 48" className="me-2" aria-hidden="true">
                   <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z" />
                   <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z" />
                   <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z" />
                   <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z" />
                 </svg>
-                Continue with Google
+                {isGoogleSubmitting ? "Redirecting to Google..." : "Continue with Google"}
               </button>
 
               <div className="text-center small">

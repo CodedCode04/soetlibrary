@@ -1,3 +1,7 @@
+# Node.js / npm (root wrapper only; app deps live in soet-library/)
+node_modules/
+package-lock.json
+
 # Python
 __pycache__/
 *.py[cod]
