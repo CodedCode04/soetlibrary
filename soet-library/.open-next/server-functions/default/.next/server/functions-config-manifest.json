@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "functions": {
+    "/api/books/[id]/delete-images": {},
+    "/api/books/index-image/[imageId]": {},
+    "/api/books/[id]/upload-image": {}
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "name": "soet-library",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 5000",
+    "build": "next build",
+    "build:cf": "npx @opennextjs/cloudflare build && node -e \"const fs=require('fs');fs.renameSync('.open-next/worker.js','.open-next/_worker.js'); fs.cpSync('.open-next/assets','.open-next',{recursive:true,force:true}); console.log('_worker.js and assets ready for Cloudflare Pages');\"",
+    "start": "next start -p 5000",
+    "lint": "eslint",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.10.2",
+    "@supabase/supabase-js": "^2.103.3",
+    "date-fns": "^4.1.0",
+    "html5-qrcode": "^2.3.8",
+    "jose": "^6.2.2",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.7",
+    "next": "^15.5.15",
+    "pdf-parse": "^2.4.5",
+    "qrcode": "^1.5.4",
+    "react-easy-crop": "^5.5.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "react-hot-toast": "^2.6.0",
+    "sharp": "^0.34.5",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@opennextjs/cloudflare": "^1.19.4",
+    "@playwright/test": "^1.56.1",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20.19.39",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/sharp": "^0.31.1",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.4",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}

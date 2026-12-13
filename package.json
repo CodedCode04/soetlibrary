@@ -1,0 +1,16 @@
+{
+  "name": "soetlibrary",
+  "version": "1.0.0",
+  "description": "SOET Library - Samrat Vikramaditya Vishwavidyalaya, Ujjain",
+  "private": true,
+  "scripts": {
+    "dev": "npm run dev --prefix soet-library",
+    "build": "npm run build --prefix soet-library",
+    "build:cf": "npm run build:cf --prefix soet-library",
+    "start": "npm run start --prefix soet-library",
+    "lint": "npm run lint --prefix soet-library"
+  },
+  "dependencies": {
+    "react-easy-crop": "^5.5.7"
+  }
+}
